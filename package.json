@@ -1,0 +1,13 @@
+{
+  "name": "colombiatatto-mvp",
+  "private": true,
+  "engines": { "node": ">=22 <23", "npm": ">=10" },
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
+    "test": "npm test --workspace backend",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run start --workspace backend"
+  }
+}

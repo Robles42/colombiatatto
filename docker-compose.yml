@@ -1,0 +1,30 @@
+services:
+  colombiatatto-api:
+    build: .
+    container_name: colombiatatto-api
+    env_file: .env
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - colombiatatto-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  evolution-api:
+    image: atendai/evolution-api:latest
+    container_name: colombiatatto-evolution
+    environment:
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-change-me}
+    ports:
+      - "8080:8080"
+    volumes:
+      - evolution-data:/evolution/instances
+    restart: unless-stopped
+    profiles: ["evolution"]
+
+volumes:
+  colombiatatto-data:
+  evolution-data:
