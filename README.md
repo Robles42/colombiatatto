@@ -7,16 +7,34 @@ MVP modular para registrar citas, enviar recordatorios y procesar confirmaciones
 - Node.js 22 LTS y npm
 - Docker y Docker Compose para el despliegue en contenedores
 - Credenciales de WhatsApp Cloud API para mensajería productiva
+- Bash para cargar nvm cuando la shell por defecto no lo haga.
+
+El proyecto declara `Node >=22 <23` en `package.json` y `.nvmrc`. En Fedora, la shell `/usr/bin/sh` no carga nvm automáticamente. Antes de usar npm, abre Bash y ejecuta:
+
+```bash
+export NVM_DIR="$HOME/.nvm"
+. "$NVM_DIR/nvm.sh"
+nvm install 22
+nvm use 22
+node -v
+npm -v
+```
+
+En Windows PowerShell, usa nvm-windows o instala Node 22 LTS y confirma `node --version` antes de continuar.
 
 ## Desarrollo local
 
 ```bash
 cp .env.example .env
 npm install
+npm rebuild better-sqlite3
+npm run typecheck
+npm test
+npm run build
 npm run dev
 ```
 
-En Windows PowerShell usa el mismo flujo con `Copy-Item .env.example .env`; los scripts npm no dependen de sintaxis específica de Bash. En Linux puedes usar `cp` como se muestra arriba. `npm run dev` inicia backend y frontend con un coordinador multiplataforma.
+En Windows PowerShell usa `Copy-Item .env.example .env`; en Linux usa `cp` como se muestra arriba. Ejecuta cada comando en una línea independiente. `npm run dev` inicia backend y frontend con un runner Node multiplataforma.
 
 En Windows también puedes iniciar el despliegue con Docker Desktop desde PowerShell:
 
@@ -32,7 +50,22 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-El backend escucha en `http://localhost:3000` y Vite en `http://localhost:5173`. El PIN inicial de desarrollo es `1234`; cambia `STUDIO_ADMIN_PIN` antes de exponer el servicio. El archivo `.env` está excluido de Git.
+El backend escucha en `http://localhost:3000` y Vite en `http://localhost:5173`. El archivo `.env` está excluido de Git. El archivo de desarrollo creado localmente contiene placeholders; completa los secretos y datos del estudio antes de usar datos reales.
+
+### Variables de entorno
+
+Siempre debes completar `JWT_SECRET` y `STUDIO_ADMIN_PIN`. `STUDIO_NAME`, `STUDIO_TIMEZONE`, `DEFAULT_COUNTRY_CODE`, `REMINDER_HOURS_BEFORE` y `PORT` tienen valores seguros para desarrollo. `STUDIO_ADDRESS`, `STUDIO_MAPS_URL` y `STUDIO_OWNER_PHONE` deben completarse para mensajes reales y alertas al dueño.
+
+Con `WHATSAPP_PROVIDER=mock`, el servidor puede arrancar sin credenciales de WhatsApp; `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` y `WHATSAPP_ACCESS_TOKEN` no se usan para enviar mensajes. Para `cloud_api`, completa esas cuatro variables. Para `evolution`, completa `EVOLUTION_BASE_URL`, `EVOLUTION_API_KEY` y `EVOLUTION_INSTANCE`; Evolution QR puede suspender la cuenta.
+
+Comprueba el arranque desde Bash o PowerShell con:
+
+```bash
+curl http://localhost:3000/api/health
+curl http://localhost:5173
+```
+
+Si la shell por defecto es `/usr/bin/sh`, cambia a Bash y carga nvm antes de ejecutar los comandos anteriores. No uses `npm audit fix --force` sin revisar primero los cambios de versión mayor.
 
 ## Verificación
 
