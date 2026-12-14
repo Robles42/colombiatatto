@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie'; import cors from '@fastify/cors'; import jwt from '@fastify/jwt'; import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { randomUUID } from 'node:crypto';
@@ -12,7 +12,7 @@ import { logger } from './utils/logger.js';
 import { existsSync } from 'node:fs'; import { join } from 'node:path';
 
 export async function buildApp(options:{db:Database.Database;provider:WhatsAppProvider;env?:Environment}):Promise<FastifyInstance>{
- const config=options.env??defaultEnv, repo=new AppointmentRepository(options.db); const app=Fastify({logger});
+ const config=options.env??defaultEnv, repo=new AppointmentRepository(options.db); const app: FastifyInstance = Fastify({loggerInstance: logger as unknown as FastifyBaseLogger});
  app.addContentTypeParser('application/json',{parseAs:'buffer'},(request,body,done)=>{try{const raw=body as Buffer;done(null,request.url==='/webhooks/whatsapp'?raw:JSON.parse(raw.toString('utf8')));}catch(error){done(error as Error,undefined);}});
  await app.register(cookie); await app.register(cors,{origin:true,credentials:true}); await app.register(jwt,{secret:config.JWT_SECRET,cookie:{cookieName:'ct_session',signed:false}}); await app.register(rateLimit,{max:100,timeWindow:'1 minute'});
  const webRoot=[join(process.cwd(),'../frontend/dist'),join(process.cwd(),'frontend/dist')].find(existsSync);
